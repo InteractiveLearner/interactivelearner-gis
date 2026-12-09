@@ -380,7 +380,7 @@ onBeforeUnmount(() => { map?.remove(); });
     <div id="data-histogram" class="histogram-container"></div>
   </div> -->
 
-    <calcite-shell content-behind>
+    <calcite-shell class="map-frame" content-behind>
         <calcite-navigation slot="header">
             <calcite-navigation-logo slot="logo" heading="US population classification map"></calcite-navigation-logo>
         </calcite-navigation>
@@ -462,8 +462,6 @@ onBeforeUnmount(() => { map?.remove(); });
 calcite-shell {
     height: 600px;
     position: relative;
-    border-radius: 6px;
-    border: 1px solid black;
 }
 
 .scheme-selector,
