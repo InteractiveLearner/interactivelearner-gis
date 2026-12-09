@@ -110,6 +110,34 @@ async function verifyTheme(scheme, { navigation = false } = {}) {
 }
 
 try {
+  await check('Manifest and icons resolve from nested pages after refresh', async () => {
+    for (const route of ['/lessons/classification', '/lessons/web-GIS/frontend-frameworks']) {
+      await open(route);
+      await page.reload();
+      const assets = await page.locator('head link[rel="manifest"], head link[rel="icon"], head link[rel="apple-touch-icon"], head link[rel="shortcut icon"]').evaluateAll(links =>
+        links.map(link => ({ rel: link.rel, url: link.href })));
+      assert.equal(assets.filter(asset => asset.rel === 'manifest').length, 1);
+      for (const asset of assets) {
+        assert.equal(new URL(asset.url).origin, origin);
+        assert.equal(new URL(asset.url).pathname.split('/').length, 2, `${asset.rel} must resolve at the site root after refresh`);
+        const response = await page.request.get(asset.url);
+        assert.equal(response.status(), 200, asset.url);
+        if (asset.rel === 'manifest') {
+          assert.match(response.headers()['content-type'], /json/);
+          const manifest = await response.json();
+          assert.equal(new URL(manifest.start_url, asset.url).pathname, '/');
+          for (const icon of manifest.icons) {
+            const iconUrl = new URL(icon.src, asset.url).href;
+            const response = await page.request.get(iconUrl);
+            assert.equal(response.status(), 200, iconUrl);
+            assert.match(response.headers()['content-type'], /^image\//);
+          }
+        } else {
+          assert.match(response.headers()['content-type'], /^image\//);
+        }
+      }
+    }
+  });
   await check('HTTP Markdown negotiation and discovery', async () => {
     const html = await fetch(origin + '/lessons/projections');
     assert.equal(html.status, 200);

@@ -68,6 +68,8 @@ WebMCP calls, visible classification/projection changes, quiz feedback, ArcGIS
 panels and Mermaid rendering. It also checks light/dark surfaces and text contrast
 inside Calcite shadow roots, system preference changes, manual theme selection,
 persisted preferences after reload, and theme inheritance after lesson navigation.
+Nested-page reloads also verify the manifest, favicon, touch icon and manifest
+icon URLs resolve at the site root and return the expected content types.
 It uses Chrome on macOS; elsewhere install the
 Playwright Chromium browser first. Set `PREVIEW_ARTIFACT_DIR` to save its JSON
 report and screenshots to a chosen directory.

@@ -135,10 +135,10 @@ export default defineConfig({
       },
     ],
     ["meta", { property: "og:locale", content: "en" }],
-    ["link", { rel: "icon", href: "./favicon.ico" }],
-    ["link", { rel: "apple-touch-icon", href: "./logo192.png" }],
-    ["link", { rel: "manifest", href: "./manifest.json" }],
-    ["link", { rel: "shortcut icon", href: "./favicon.ico" }],
+    ["link", { rel: "icon", href: "/favicon.ico" }],
+    ["link", { rel: "apple-touch-icon", href: "/logo192.png" }],
+    ["link", { rel: "manifest", href: "/manifest.json" }],
+    ["link", { rel: "shortcut icon", href: "/favicon.ico" }],
     // Bing Webmaster Tool verification
     [
       "meta",
