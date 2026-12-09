@@ -89,7 +89,7 @@ onMounted(() => {
 }
 
 /* Dark mode support */
-:deep(body[class="calcite-mode-dark"]) .countries path {
+html.dark .countries :deep(path) {
   stroke: #eaecf0;
 }
 </style>

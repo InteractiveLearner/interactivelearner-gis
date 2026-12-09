@@ -1,6 +1,8 @@
 <script setup>
 import { ref, onMounted, watch, reactive } from "vue";
 import * as d3 from "d3";
+import world from "../../data/world.json";
+import { useVisualization } from "../../.vitepress/ai/registry";
 import GreenlandJSON from "../../data/Greenland.json";
 
 const DefaultProjection = "Mercator";
@@ -54,15 +56,8 @@ onMounted(async () => {
     import('@esri/calcite-components/dist/components/calcite-slider')
   ]);
   
-  try {
-    const json = await d3.json(
-      "https://gist.githubusercontent.com/d3indepth/f28e1c3a99ea6d84986f35ac8646fac7/raw/c58cede8dab4673c91a3db702d50f7447b373d98/ne_110m_land.json"
-    );
-    geojson.value = json;
-    updateProjection();
-  } catch (error) {
-    console.error("Error loading JSON:", error);
-  }
+  geojson.value = world;
+  updateProjection();
 });
 
 watch(state, () => {
@@ -70,6 +65,7 @@ watch(state, () => {
 });
 
 function updateProjection() {
+  if (!geojson.value) return;
   const projection = d3["geo" + state.type.replace(/\s/g, "")]();
   GeoGenerator.projection(projection);
   projection
@@ -130,6 +126,14 @@ function updateType(event) {
 function updateScale(event) {
   state.scale = event.target.value;
 }
+
+useVisualization({
+  id: 'misleading-projection', description: 'Compare projection distortion using the world outline, graticule and equal-sized circles.',
+  controls: { type: { type: 'string', enum: projectionTypes }, scale: { type: 'number', minimum: 0, maximum: 400 },  },
+  ready: () => !!geojson.value,
+  read: () => ({ type: state.type, scale: state.scale, centerLon: state.centerLon, centerLat: state.centerLat }),
+  update: changes => Object.assign(state, changes),
+});
 </script>
 
 <template>
@@ -175,7 +179,7 @@ function updateScale(event) {
   stroke: #515151;
 }
 
-body[class="calcite-mode-dark"] .map path {
+html.dark .map path {
   stroke: unset;
 }
 
@@ -184,7 +188,7 @@ body[class="calcite-mode-dark"] .map path {
   stroke: #e2e2e2;
 }
 
-body[class="calcite-mode-dark"] .graticule path {
+html.dark .graticule path {
   stroke: #54575c;
 }
 
@@ -193,7 +197,7 @@ body[class="calcite-mode-dark"] .graticule path {
   stroke: #515151;
 }
 
-body[class="calcite-mode-dark"] .circles path {
+html.dark .circles path {
   stroke: #eaecf0;
 }
 

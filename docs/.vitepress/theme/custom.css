@@ -1,19 +1,19 @@
 /* .vitepress/theme/custom.css */
+/* Calcite defines its tokens at the root. Keep its scheme aligned with
+   VitePress's persisted/system theme, including before Vue mounts. These
+   unlayered rules also override Calcite's asynchronously loaded defaults. */
+:root:not(.dark) {
+  color-scheme: light;
+}
+
+:root.dark {
+  color-scheme: dark;
+}
+
 :root {
   --vp-c-brand-1: #14a02e;
   --vp-c-brand-2: #144d1e;
-  --vp-c-brand-2: #144d1e;
   --vp-c-brand-3: #144d1e;
-}
-
-[data-theme="dark"] {
-  --vp-c-brand-1: #1a1a1a;
-  --vp-c-brand-2: #333333;
-}
-
-[data-theme="light"] {
-  --vp-c-brand-1: #ffffff;
-  --vp-c-brand-2: #f0f0f0;
 }
 
 /* Calcite CSS variables */
@@ -32,6 +32,13 @@
 }
 
 /* Custom Leaflet CSS because Leaflet elements and Vue don't play nice together*/
+
+/* Shared frame for the classification map and carousel maps. */
+.map-frame {
+  border: 1px solid light-dark(#000000, #aaaaaa);
+  border-radius: 6px;
+  overflow: clip;
+}
 
 /* Leaflet legend styling */
 .leaflet-legend {

@@ -241,6 +241,4 @@ const vectorSource = new Vector({
 
 ## Next steps
 
-::: warning
-Exercise for how to host your own web mapping application via GitHub Pages is a work in progress.
-:::
+Continue with the [Publish a web map](/exercises/web/publish-a-web-map) exercise to host your map with GitHub Pages.
