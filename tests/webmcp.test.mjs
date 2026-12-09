@@ -39,6 +39,20 @@ test('Markdown tool returns lesson text with its original page identity', async 
   assert.deepEqual(await call('get_page_markdown'), { url: 'https://example.test/lessons/scale', markdownUrl: 'https://example.test/lessons/scale.md', markdown: '# Scale' });
 });
 
+test('Markdown tool fetches the current page after navigation instead of reusing an old lesson', async () => {
+  const requested = [];
+  const { call, current } = fixture({ fetchMarkdown: async url => {
+    requested.push(url);
+    return new Response('# ' + new URL(url).pathname, { headers: { 'Content-Type': 'text/markdown' } });
+  } });
+  await call('get_page_markdown');
+  Object.assign(current, { path: '/', url: 'https://example.test/', markdownUrl: 'https://example.test/index.md' });
+  const home = await call('get_page_markdown');
+  assert.equal(home.url, 'https://example.test/');
+  assert.equal(home.markdown, '# /index.md');
+  assert.deepEqual(requested, ['https://example.test/lessons/scale.md', 'https://example.test/index.md']);
+});
+
 test('Markdown failures return recoverable diagnostics instead of opaque execution failures', async () => {
   const badStatus = fixture({ fetchMarkdown: async () => new Response('Unavailable', { status: 503 }) });
   assert.equal((await badStatus.call('get_page_markdown')).status, 503);

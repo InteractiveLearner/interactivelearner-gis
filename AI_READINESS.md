@@ -3,8 +3,8 @@
 Use Node 24.22.3 (the version in `.node-version`) and pnpm. Cloudflare Pages reads
 the same Node version when building previews. TypeScript stays on 6.0.3 because
 Vue tooling and the Markdown exporter use its JavaScript compiler API; the native
-TypeScript 7 package does not expose that API. WebMCP types remain on 0.1.11 to
-match the published W3C polyfill's supported dependency range.
+TypeScript 7 package does not expose that API. The W3C WebMCP polyfill and
+WebMCP types are both pinned to the matching published 0.2.1 releases.
 
 The sidebar generator's transitive `glob` dependency is overridden to the patched
 14.x line; it retains the `globSync` API used by the generator. The lockfile also
@@ -26,6 +26,16 @@ Only attempted questions return correct-answer feedback. An assistant receives
 results only when its browser integration calls the tool. No results are sent to
 the remote MCP server. The polyfill needs HTTPS/localhost and a compatible browser
 agent integration; it does not establish that connection by itself.
+
+`get_page_markdown` reads the current homepage, welcome page or lesson, including
+after in-app navigation. Registration starts during client layout setup. Native
+WebMCP is preserved; browsers without the API load `@w3c/webmcp-polyfill/auto`.
+When available, `waitForToolsUntil()` announces the registration promise to browser
+agents so asynchronous startup does not look like a completed empty tool list.
+In the polyfill this readiness method is a handled compatibility hook; native
+browser integrations decide whether agents wait. Consumers should still discover
+tools again after `toolchange` and page navigation, using the returned `Tool`
+instance with `executeTool()`.
 
 ```sh
 pnpm dev                  # Development site and Markdown negotiation

@@ -24,7 +24,7 @@ In a browser that supports WebMCP, an assistant can use these tools:
 
 | Tool | Use |
 | --- | --- |
-| `get_page_markdown` | Read the current lesson. |
+| `get_page_markdown` | Fetch the current page as Markdown, including the homepage and lessons. |
 | `list_visualizations` | Read the available controls, current settings and loading state. |
 | `update_visualization` | Demonstrate a different projection, map scale, classification, color scheme or other supported setting. |
 | `read_quiz_results` | Read your attempted answers and feedback to help explain difficult concepts. |

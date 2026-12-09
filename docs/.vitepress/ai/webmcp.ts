@@ -1,8 +1,9 @@
 /// <reference types="webmcp-types" />
-import { nextTick, onMounted, onBeforeUnmount, watch } from 'vue';
+import { nextTick, onBeforeUnmount, watch } from 'vue';
 import { useData, useRoute } from 'vitepress';
 import { quizzes, visualizations } from './registry';
 import { createLearningTools } from './tools';
+import { registerLearningTools } from './registration';
 
 export function useWebMCP() {
   const route = useRoute();
@@ -20,24 +21,22 @@ export function useWebMCP() {
     visualizations, quizzes, afterUpdate: nextTick,
   });
 
-  onMounted(async () => {
-    if (!window.isSecureContext) return;
+  async function initialize() {
     try {
-      const { installWebMCP } = await import('@w3c/webmcp-polyfill');
+      if (!('modelContext' in document)) await import('@w3c/webmcp-polyfill/auto');
       if (lifetime.signal.aborted) return;
-      installWebMCP();
       const context = document.modelContext;
       if (typeof context?.registerTool !== 'function') return;
-      for (const tool of tools) {
-        if (lifetime.signal.aborted) return;
-        await context.registerTool(tool, { signal: lifetime.signal });
-      }
+      await registerLearningTools(context, tools, lifetime.signal);
     } catch (error) {
       const cancelled = lifetime.signal.aborted;
       lifetime.abort(); // Remove any registrations already made by this layout.
       navigation.abort();
       if (!cancelled) console.error('WebMCP registration failed', error);
     }
-  });
+  }
+  // Tool callbacks access live page state only when invoked, so registration
+  // can start during client setup instead of waiting for the layout to mount.
+  if (typeof window !== 'undefined' && window.isSecureContext) void initialize();
   onBeforeUnmount(() => { lifetime.abort(); navigation.abort(); });
 }

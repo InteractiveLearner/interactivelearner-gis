@@ -33,8 +33,8 @@ importers:
         specifier: 2.4.0
         version: 2.4.0
       '@w3c/webmcp-polyfill':
-        specifier: 0.1.1
-        version: 0.1.1
+        specifier: 0.2.1
+        version: 0.2.1
       agents:
         specifier: ^0.34.0
         version: 0.34.0(@babel/core@8.1.3)(@babel/runtime@7.29.15)(@modelcontextprotocol/client@2.4.0)(@modelcontextprotocol/sdk@1.32.2(@cfworker/json-schema@4.1.6)(zod@4.6.7))(@modelcontextprotocol/server@2.4.0)(ai@6.0.322(zod@4.6.7))(react@19.2.0)(rolldown@1.2.19)(vite@8.3.8(@types/node@24.19.2)(esbuild@0.28.2)(yaml@2.9.1))(zod@4.6.7)
@@ -91,8 +91,8 @@ importers:
         specifier: ^3.3.14
         version: 3.3.14(typescript@6.0.3)
       webmcp-types:
-        specifier: 0.1.11
-        version: 0.1.11
+        specifier: 0.2.1
+        version: 0.2.1
       wrangler:
         specifier: 4.166.0
         version: 4.166.0(@cloudflare/workers-types@5.20261121.1)(@types/node@24.19.2)
@@ -1325,8 +1325,8 @@ packages:
     peerDependencies:
       vue: ^3.5.0
 
-  '@w3c/webmcp-polyfill@0.1.1':
-    resolution: {integrity: sha512-oIVCnVLd8pEvf8dPoU1j5SizqMi01LDeg4He0gfDRr34Krq64FA8J6CBELFKVfrmF0C3OfXehFVAgDRFqQZ8LQ==}
+  '@w3c/webmcp-polyfill@0.2.1':
+    resolution: {integrity: sha512-CDgJroPdTACNmMq5FJp9iMR775tsU2YT4EOI7pIOErpzONtFVdyhij8aKUWs5u89xhdBn0aQUPOTaNmP4aahog==}
 
   '@zip.js/zip.js@2.23.0':
     resolution: {integrity: sha512-K5obAqfrO7zhycnCupM9aaoZ9kx0SA0kv7+Z2oOUsdpWquv4s/Z4zyD7AdTqxrK3pgPM+ozaUi8kdRQbCWaIrQ==}
@@ -2873,8 +2873,8 @@ packages:
   webidl-conversions@3.0.1:
     resolution: {integrity: sha512-2JAn3z8AR6rjK8Sm8orRC0h/bcl/DqL7tRPdGZ4I1CjdF+EaMLmYxBHyXuKL849eucPFhvBoxMsflfOb8kxaeQ==}
 
-  webmcp-types@0.1.11:
-    resolution: {integrity: sha512-eMbboj2UcDVEJ0bdLsKJNRnvcVrAzesVnK5A4R+b9zbPiM6kuGPXQNTWlMlWq1FWr0L2BWZ3iA6e8fr3TN7gVw==}
+  webmcp-types@0.2.1:
+    resolution: {integrity: sha512-KhOslVjfP4Oy8QvRPrsSppxiBTs3NyLU2qFPR/IWdwtsxol/o5eOj5TZQf+DXLwmz1bTQ7AliRBAVxZS0MrJWg==}
 
   whatwg-url@5.0.0:
     resolution: {integrity: sha512-saE57nupxk6v3HY35+jzBwYa0rKSy0XR8JSxZPwgLr7ys0IBzhGviA1/TUGJLmSVqs8pb9AnvICXEuOHLprYTw==}
@@ -4190,9 +4190,9 @@ snapshots:
     dependencies:
       vue: 3.5.46(typescript@6.0.3)
 
-  '@w3c/webmcp-polyfill@0.1.1':
+  '@w3c/webmcp-polyfill@0.2.1':
     dependencies:
-      webmcp-types: 0.1.11
+      webmcp-types: 0.2.1
 
   '@zip.js/zip.js@2.23.0': {}
 
@@ -5747,7 +5747,7 @@ snapshots:
 
   webidl-conversions@3.0.1: {}
 
-  webmcp-types@0.1.11: {}
+  webmcp-types@0.2.1: {}
 
   whatwg-url@5.0.0:
     dependencies:

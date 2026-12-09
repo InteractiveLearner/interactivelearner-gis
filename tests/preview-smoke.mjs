@@ -84,6 +84,23 @@ try {
       await response.json();
     }
   });
+  await check('Current Markdown tool on the homepage and after navigation', async () => {
+    await open('/');
+    const toolMetadata = await page.evaluate(async () => {
+      const tool = (await document.modelContext.getTools()).find(t => t.name === 'get_page_markdown');
+      return { name: tool.name, title: tool.title, sourceIsCurrentDocument: tool.source === window };
+    });
+    assert.equal(toolMetadata.title, 'Read current page Markdown');
+    assert.equal(toolMetadata.sourceIsCurrentDocument, true);
+    const home = await call('get_page_markdown');
+    assert.equal(home.markdownUrl, origin + '/index.md');
+    assert.match(home.markdown, /# Interactive Learner GIS/);
+    await page.getByRole('link', { name: 'Get started', exact: true }).click();
+    await page.locator('h1').filter({ hasText: 'Welcome' }).waitFor({ state: 'visible' });
+    const welcome = await call('get_page_markdown');
+    assert.equal(welcome.markdownUrl, origin + '/welcome.md');
+    assert.match(welcome.markdown, /# Welcome/);
+  });
   await check('Classification, natural breaks, Calcite controls and quiz feedback', async () => {
     await open('/lessons/classification');
     await page.waitForFunction(() => document.querySelectorAll('#classified-map path.leaflet-interactive').length > 40);

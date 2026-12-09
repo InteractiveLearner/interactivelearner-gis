@@ -16,8 +16,8 @@ export function createLearningTools(host: Host): WebMCP.ModelContextTool[] {
   const onPage = <T extends { page: string }>(entries: Iterable<T>) => [...entries].filter(entry => entry.page === host.getPage().path);
   return [
     {
-      name: 'get_page_markdown', title: 'Read this lesson',
-      description: 'Read the current GIS lesson, source links, practice questions and visualization descriptions as Markdown. Quiz answer keys are omitted.',
+      name: 'get_page_markdown', title: 'Read current page Markdown',
+      description: 'Fetch the current page as Markdown, including lesson text, source links, practice questions and visualization descriptions. Works on the homepage and lessons. Quiz answer keys are omitted.',
       inputSchema: emptySchema, annotations: { readOnlyHint: true },
       async execute(input, options) {
         const signal = host.executionSignal(options.signal);
