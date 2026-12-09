@@ -104,6 +104,7 @@ export default defineConfig({
     },
   },
   head: [
+    ['meta', { name: 'color-scheme', content: 'light dark' }],
     ['link', { rel: 'api-catalog', href: '/.well-known/api-catalog' }],
     ['link', { rel: 'service-doc', href: '/ai' }],
     ["link", { rel: "icon", type: "image/png", href: "/logo192.png" }],

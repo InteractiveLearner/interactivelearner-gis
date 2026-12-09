@@ -133,7 +133,7 @@ onMounted(async () => {
 .progress-bar {
     width: 100%;
     height: 0.5rem;
-    background: #e2e8f0;
+    background: light-dark(#e2e8f0, #444444);
     border-radius: 9999px;
     margin-bottom: 0.5rem;
 }
@@ -248,8 +248,8 @@ html.dark .quiz-option.selected.incorrect {
 .completion-message {
     margin-top: 1.5rem;
     padding: 1rem;
-    background: #dcfce7;
-    color: #166534;
+    background: light-dark(#dcfce7, #14532d);
+    color: light-dark(#166534, #bbf7d0);
     border-radius: 0.5rem;
     text-align: center;
 }

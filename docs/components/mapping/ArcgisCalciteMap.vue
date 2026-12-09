@@ -96,7 +96,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-    <calcite-shell class="calcite-mode-dark" content-behind>
+    <calcite-shell content-behind>
         <calcite-navigation slot="header">
             <calcite-navigation-logo slot="logo" :heading="title"></calcite-navigation-logo>
         </calcite-navigation>

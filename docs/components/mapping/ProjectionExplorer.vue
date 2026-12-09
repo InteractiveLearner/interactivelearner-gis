@@ -184,7 +184,7 @@ useVisualization({
   stroke: #515151;
 }
 
-body[class="calcite-mode-dark"] .map path {
+html.dark .map path {
   stroke: unset;
 }
 
@@ -193,7 +193,7 @@ body[class="calcite-mode-dark"] .map path {
   stroke: #e2e2e2;
 }
 
-body[class="calcite-mode-dark"] .graticule path {
+html.dark .graticule path {
   stroke: #54575c;
 }
 
@@ -202,7 +202,7 @@ body[class="calcite-mode-dark"] .graticule path {
   stroke: #515151;
 }
 
-body[class="calcite-mode-dark"] .circles path {
+html.dark .circles path {
   stroke: #eaecf0;
 }
 

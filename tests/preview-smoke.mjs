@@ -13,8 +13,8 @@ const browser = await chromium.launch({
   ...(process.env.PLAYWRIGHT_CHANNEL ? { channel: process.env.PLAYWRIGHT_CHANNEL } : process.platform === 'darwin' ? { channel: 'chrome' } : {}),
   headless: true, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'],
 });
-async function newPage() {
-  const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
+async function newPage(options = {}) {
+  const page = await browser.newPage({ viewport: { width: 1440, height: 1000 }, ...options });
   page.setDefaultTimeout(30000);
   page.on('pageerror', error => report.pageErrors.push(error.message));
   page.on('console', message => { if (message.type() === 'error') report.consoleErrors.push(message.text()); });
@@ -34,12 +34,12 @@ async function poll(predicate, message, timeout = 30000) {
   throw new Error(message);
 }
 
-async function open(route) {
+async function open(route, options) {
   // Independent stories get a fresh document/context; the classification story
   // separately exercises an in-app navigation with the existing tool lifecycle.
-  if (page.url() !== 'about:blank') {
+  if (page.url() !== 'about:blank' || options) {
     await page.close();
-    page = await newPage();
+    page = await newPage(options);
   }
   const response = await page.goto(origin + route);
   assert.equal(response.status(), 200, route);
@@ -63,6 +63,50 @@ async function check(name, run) {
   await run();
   report.checks.push({ name, status: 'pass' });
   console.log('PASS ' + name);
+}
+
+function luminance(color) {
+  const channels = color.match(/[\d.]+/g).slice(0, 3).map(Number).map(v => {
+    const channel = v / 255;
+    return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+  });
+  return channels[0] * 0.2126 + channels[1] * 0.7152 + channels[2] * 0.0722;
+}
+
+async function verifyTheme(scheme, { navigation = false } = {}) {
+  await page.waitForFunction(scheme => document.documentElement.classList.contains('dark') === (scheme === 'dark'), scheme);
+  await page.locator('calcite-card .question').waitFor();
+  await page.waitForFunction(() => document.querySelector('calcite-card')?.shadowRoot?.querySelector('.content-wrapper'));
+  const styles = await page.evaluate(navigation => {
+    const card = document.querySelector('calcite-card');
+    const background = getComputedStyle(card.shadowRoot.querySelector('.content-wrapper')).backgroundColor;
+    const samples = ['.question', '.progress-stats', '.question-counter', '.quiz-option', '.completion-message'].flatMap(selector =>
+      [...card.querySelectorAll(selector)].map(el => {
+        const style = getComputedStyle(el);
+        return { selector, color: style.color, background: style.backgroundColor === 'rgba(0, 0, 0, 0)' ? background : style.backgroundColor };
+      }));
+    const surfaces = [{ name: 'quiz card', background }];
+    if (navigation) {
+      for (const tag of ['calcite-navigation', 'calcite-navigation-logo', 'calcite-action-bar', 'calcite-panel:not([hidden])']) {
+        for (const host of document.querySelectorAll(tag)) {
+          const el = host.shadowRoot.querySelector('.container');
+          const style = getComputedStyle(el);
+          surfaces.push({ name: tag, background: style.backgroundColor });
+          samples.push({ selector: tag, color: style.color, background: style.backgroundColor });
+        }
+      }
+    }
+    return { rootScheme: getComputedStyle(document.documentElement).colorScheme, surfaces, samples };
+  }, navigation);
+  assert.equal(styles.rootScheme, scheme, 'Root color scheme must match the selected VitePress theme');
+  for (const surface of styles.surfaces) {
+    assert.equal(luminance(surface.background) < 0.5, scheme === 'dark', `${surface.name} must use the ${scheme} surface`);
+  }
+  for (const sample of styles.samples) {
+    const foreground = luminance(sample.color), background = luminance(sample.background);
+    const contrast = (Math.max(foreground, background) + 0.05) / (Math.min(foreground, background) + 0.05);
+    assert.ok(contrast >= 4.5, `${scheme} ${sample.selector} contrast ${contrast.toFixed(2)} must be at least 4.5:1`);
+  }
 }
 
 try {
@@ -160,6 +204,12 @@ try {
       return view?.ready && !view.suspended && !view.updating && view.map.layers.length > 0;
     }, undefined, { timeout: 90000 });
     await screenshot('arcgis');
+    for (const scheme of ['dark', 'light']) {
+      if (await page.locator('html').evaluate(el => el.classList.contains('dark')) !== (scheme === 'dark')) {
+        await page.getByRole('switch', { name: 'Appearance' }).click();
+      }
+      await verifyTheme(scheme, { navigation: true });
+    }
   });
   await check('Mermaid diagram and frontend example', async () => {
     await open('/lessons/web-GIS/frontend-frameworks');
@@ -168,6 +218,37 @@ try {
     await page.locator('.vp-doc svg[id^="mermaid-"] path').first().waitFor({ state: 'attached' });
     assert.ok(await page.locator('.vp-doc svg[id^="mermaid-"] path').count());
   });
+  for (const scheme of ['dark', 'light']) {
+    await check(`Calcite ${scheme} theme, system changes, toggle, reload and navigation`, async () => {
+      await open('/lessons/classification', { colorScheme: scheme });
+      await verifyTheme(scheme, { navigation: true });
+      const opposite = scheme === 'dark' ? 'light' : 'dark';
+      await page.emulateMedia({ colorScheme: opposite });
+      await verifyTheme(opposite, { navigation: true });
+      await page.getByRole('switch', { name: 'Appearance' }).click();
+      await verifyTheme(scheme, { navigation: true });
+      // The explicit choice must survive a reload while the system prefers the other theme.
+      await page.reload();
+      await verifyTheme(scheme, { navigation: true });
+      await page.getByRole('button', { name: 'False', exact: true }).click();
+      await verifyTheme(scheme);
+      await page.getByRole('button', { name: 'True', exact: true }).click();
+      await page.locator('.completion-message').waitFor();
+      await verifyTheme(scheme);
+      await screenshot(`quiz-${scheme}`);
+      await page.getByRole('button', { name: 'Filter', exact: true }).click();
+      await page.locator('calcite-panel[heading="Filter"]').waitFor();
+      await verifyTheme(scheme, { navigation: true });
+      await page.locator('calcite-navigation').scrollIntoViewIfNeeded();
+      await screenshot(`classification-${scheme}`);
+      await page.getByRole('link', { name: 'Spatial data and its types', exact: true }).click();
+      await page.waitForURL('**/lessons/spatial-data');
+      await page.locator('h1').filter({ hasText: 'Spatial data' }).waitFor();
+      await verifyTheme(scheme);
+      await page.locator('calcite-card').scrollIntoViewIfNeeded();
+      await screenshot(`spatial-data-quiz-${scheme}`);
+    });
+  }
   assert.deepEqual(report.pageErrors, [], 'Unexpected browser runtime errors');
   assert.deepEqual(report.failedSiteRequests, [], 'Site resources should load successfully');
 } catch (error) {

@@ -65,9 +65,18 @@ provide full documents without fetching arbitrary URLs.
 
 The isolated preview check covers response headers, discovery documents, real
 WebMCP calls, visible classification/projection changes, quiz feedback, ArcGIS
-panels and Mermaid rendering. It uses Chrome on macOS; elsewhere install the
+panels and Mermaid rendering. It also checks light/dark surfaces and text contrast
+inside Calcite shadow roots, system preference changes, manual theme selection,
+persisted preferences after reload, and theme inheritance after lesson navigation.
+It uses Chrome on macOS; elsewhere install the
 Playwright Chromium browser first. Set `PREVIEW_ARTIFACT_DIR` to save its JSON
 report and screenshots to a chosen directory.
+
+Calcite 5.2 uses CSS `color-scheme`. The unlayered root rules in `custom.css`
+follow VitePress's `html.dark` class and take precedence over Calcite's root
+default and VitePress's layered base styles. Setting the scheme only on `body`
+would leave Calcite's root color tokens resolved to the wrong mode. Map components
+inherit the selected scheme; projection stroke styles use the same root class.
 
 ### Hosting and discovery
 
