@@ -77,6 +77,12 @@ async function verifyTheme(scheme, { navigation = false } = {}) {
   await page.waitForFunction(scheme => document.documentElement.classList.contains('dark') === (scheme === 'dark'), scheme);
   await page.locator('calcite-card .question').waitFor();
   await page.waitForFunction(() => document.querySelector('calcite-card')?.shadowRoot?.querySelector('.content-wrapper'));
+  if (navigation) {
+    await page.waitForFunction(() => {
+      const surfaces = [...document.querySelectorAll('calcite-navigation, calcite-navigation-logo, calcite-action-bar, calcite-panel:not([hidden])')];
+      return surfaces.length >= 3 && surfaces.every(host => host.shadowRoot?.querySelector('.container'));
+    });
+  }
   const styles = await page.evaluate(navigation => {
     const card = document.querySelector('calcite-card');
     const background = getComputedStyle(card.shadowRoot.querySelector('.content-wrapper')).backgroundColor;
