@@ -163,7 +163,7 @@ try {
     }
   });
   await check('Homepage globe journey and current Markdown after navigation', async () => {
-    await open('/', { reducedMotion: 'reduce' });
+    await open('/', { reducedMotion: 'reduce', viewport: { width: 390, height: 844 } });
     const toolMetadata = await page.evaluate(async () => {
       const tool = (await document.modelContext.getTools()).find(t => t.name === 'get_page_markdown');
       return { name: tool.name, title: tool.title, sourceIsCurrentDocument: tool.source === window };
@@ -176,6 +176,9 @@ try {
     const globe = page.getByRole('img', { name: /Interactive globe/ });
     const paths = globe.locator('path');
     await paths.first().waitFor({ state: 'attached' });
+    const globeBounds = await globe.boundingBox();
+    const titleBounds = await page.locator('h1').boundingBox();
+    assert.ok(globeBounds.y + globeBounds.height <= titleBounds.y + 1, 'The globe fits above the heading on mobile');
     const before = await paths.evaluateAll(elements => elements.map(path => path.getAttribute('d')));
     const { visualizations } = await call('list_visualizations');
     const homeGlobe = visualizations.find(visual => visual.id === 'homepage-globe');
@@ -186,9 +189,10 @@ try {
     assert.notDeepEqual(await paths.evaluateAll(elements => elements.map(path => path.getAttribute('d'))), before);
     await globe.press('ArrowUp');
     assert.equal((await call('list_visualizations')).visualizations.find(visual => visual.id === homeGlobe.id).state.latitude, 45);
-    await page.getByRole('button', { name: 'Start globe rotation' }).click();
-    await page.getByRole('button', { name: 'Pause globe rotation' }).click();
-    assert.equal((await call('list_visualizations')).visualizations.find(visual => visual.id === homeGlobe.id).state.autoRotate, false);
+    const spinning = await call('update_visualization', { id: homeGlobe.id, changes: { autoRotate: true } });
+    assert.equal(spinning.state.autoRotate, true);
+    const paused = await call('update_visualization', { id: homeGlobe.id, changes: { autoRotate: false } });
+    assert.equal(paused.state.autoRotate, false);
     await page.getByRole('link', { name: 'Get started', exact: true }).click();
     await page.locator('h1').filter({ hasText: 'Welcome' }).waitFor({ state: 'visible' });
     const welcome = await call('get_page_markdown');
