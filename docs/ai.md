@@ -20,7 +20,9 @@ HTML by default. Negotiated responses include `Vary: Accept`.
 
 ## Learn with browser tools
 
-In a browser that supports WebMCP, an assistant can use these tools:
+In a browser that supports WebMCP, an assistant can read Markdown on every page.
+Pages with teaching visualizations also offer controls for those visuals. Pages
+with quizzes offer a feedback tool for attempted answers.
 
 | Tool | Use |
 | --- | --- |

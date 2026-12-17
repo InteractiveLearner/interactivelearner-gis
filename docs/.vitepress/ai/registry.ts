@@ -1,11 +1,11 @@
-import { onMounted, onBeforeUnmount } from 'vue';
+import { onMounted, onBeforeUnmount, shallowReactive } from 'vue';
 import { useRoute } from 'vitepress';
 
 import type { Visualization } from './contracts';
 export { validateChanges, type Control } from './contracts';
 
-export const visualizations = new Map<string, Visualization & { page: string }>();
-export const quizzes = new Map<string, { page: string; read: () => unknown }>();
+export const visualizations = shallowReactive(new Map<string, Visualization & { page: string }>());
+export const quizzes = shallowReactive(new Map<string, { page: string; read: () => unknown }>());
 
 export function useVisualization(adapter: Visualization) {
   const route = useRoute();

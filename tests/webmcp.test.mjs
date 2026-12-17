@@ -16,17 +16,17 @@ function fixture(overrides = {}) {
   ]);
   const host = {
     getPage: () => ({ ...current }), visualizations, quizzes,
-    executionSignal: signal => AbortSignal.any([signal, scope.signal]),
+    executionSignal: signal => signal ? AbortSignal.any([signal, scope.signal]) : scope.signal,
     afterUpdate: async () => {},
     fetchMarkdown: async () => new Response('# Scale', { headers: { 'Content-Type': 'text/markdown; charset=utf-8' } }),
     ...overrides,
   };
-  const tools = createLearningTools(host);
+  const tools = Object.values(createLearningTools(host));
   const call = (name, input = {}, signal = new AbortController().signal) => tools.find(t => t.name === name).execute(input, { signal });
   return { host, tools, call, scope, state, current };
 }
 
-test('browser tools expose only the four intended learning actions', () => {
+test('browser tool definitions cover the four intended learning actions', () => {
   const { tools } = fixture();
   assert.deepEqual(tools.map(t => t.name), ['get_page_markdown', 'list_visualizations', 'update_visualization', 'read_quiz_results']);
   for (const tool of tools) assert.equal(tool.annotations.readOnlyHint, tool.name !== 'update_visualization');
@@ -37,6 +37,14 @@ test('browser tools expose only the four intended learning actions', () => {
 test('Markdown tool returns lesson text with its original page identity', async () => {
   const { call } = fixture();
   assert.deepEqual(await call('get_page_markdown'), { url: 'https://example.test/lessons/scale', markdownUrl: 'https://example.test/lessons/scale.md', markdown: '# Scale' });
+});
+
+test('browser bridges can fetch Markdown and update a map without an execution signal', async () => {
+  const { tools } = fixture();
+  const markdown = tools.find(t => t.name === 'get_page_markdown');
+  const update = tools.find(t => t.name === 'update_visualization');
+  assert.equal((await markdown.execute({})).markdown, '# Scale');
+  assert.deepEqual(await update.execute({ id: 'scale-map', changes: { zoom: 5 } }, {}), { id: 'scale-map', state: { zoom: 5 } });
 });
 
 test('Markdown tool fetches the current page after navigation instead of reusing an old lesson', async () => {

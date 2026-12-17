@@ -43,11 +43,14 @@ async function open(route, options) {
   }
   const response = await page.goto(origin + route);
   assert.equal(response.status(), 200, route);
-  await poll(() => page.evaluate(async () => {
-    if (!document.modelContext) return false;
-    const names = (await document.modelContext.getTools()).map(t => t.name);
-    return ['get_page_markdown', 'list_visualizations', 'update_visualization', 'read_quiz_results'].every(name => names.includes(name));
-  }), 'Learning tools did not register.');
+  await poll(async () => (await toolNames()).includes('get_page_markdown'), 'The Markdown tool did not register.');
+}
+async function toolNames() {
+  return page.evaluate(async () => (await document.modelContext?.getTools() ?? []).map(tool => tool.name).sort());
+}
+async function expectTools(...expected) {
+  const names = expected.sort().join(', ');
+  await poll(async () => (await toolNames()).join(', ') === names, `Expected page tools: ${names}`);
 }
 async function call(name, input = {}) {
   await poll(() => page.evaluate(async name => document.modelContext && (await document.modelContext.getTools()).some(tool => tool.name === name), name), 'Tool did not register: ' + name);
@@ -162,8 +165,9 @@ try {
       await response.json();
     }
   });
-  await check('Current Markdown tool on the homepage and after navigation', async () => {
+  await check('WebMCP tools follow the current page', async () => {
     await open('/');
+    await expectTools('get_page_markdown');
     const toolMetadata = await page.evaluate(async () => {
       const tool = (await document.modelContext.getTools()).find(t => t.name === 'get_page_markdown');
       return { name: tool.name, title: tool.title, sourceIsCurrentDocument: tool.source === window };
@@ -175,9 +179,22 @@ try {
     assert.match(home.markdown, /# Interactive Learner GIS/);
     await page.getByRole('link', { name: 'Get started', exact: true }).click();
     await page.locator('h1').filter({ hasText: 'Welcome' }).waitFor({ state: 'visible' });
+    await expectTools('get_page_markdown');
     const welcome = await call('get_page_markdown');
     assert.equal(welcome.markdownUrl, origin + '/welcome.md');
     assert.match(welcome.markdown, /# Welcome/);
+
+    await page.locator('.vp-doc').getByRole('link', { name: 'classify data', exact: true }).click();
+    await page.locator('h1').filter({ hasText: 'Classifying data' }).waitFor();
+    await expectTools('get_page_markdown', 'list_visualizations', 'read_quiz_results', 'update_visualization');
+    await page.goBack();
+    await page.locator('h1').filter({ hasText: 'Welcome' }).waitFor();
+    await expectTools('get_page_markdown');
+
+    await open('/exercises/web/publish-a-web-map');
+    await expectTools('get_page_markdown');
+    await open('/exercises/desktop/qgis-basics');
+    await expectTools('get_page_markdown', 'read_quiz_results');
   });
   await check('Classification, natural breaks, Calcite controls and quiz feedback', async () => {
     await open('/lessons/classification');

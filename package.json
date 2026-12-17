@@ -28,7 +28,7 @@
     "@modelcontextprotocol/client": "2.4.0",
     "@modelcontextprotocol/sdk": "1.32.2",
     "@modelcontextprotocol/server": "2.4.0",
-    "@w3c/webmcp-polyfill": "0.2.1",
+    "@w3c/webmcp-polyfill": "0.2.2",
     "agents": "^0.34.0",
     "d3": "^7.9.2",
     "leaflet": "^1.9.4",
