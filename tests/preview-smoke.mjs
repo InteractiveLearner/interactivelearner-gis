@@ -43,11 +43,14 @@ async function open(route, options) {
   }
   const response = await page.goto(origin + route);
   assert.equal(response.status(), 200, route);
-  await poll(() => page.evaluate(async () => {
-    if (!document.modelContext) return false;
-    const names = (await document.modelContext.getTools()).map(t => t.name);
-    return ['get_page_markdown', 'list_visualizations', 'update_visualization', 'read_quiz_results'].every(name => names.includes(name));
-  }), 'Learning tools did not register.');
+  await poll(async () => (await toolNames()).includes('get_page_markdown'), 'The Markdown tool did not register.');
+}
+async function toolNames() {
+  return page.evaluate(async () => (await document.modelContext?.getTools() ?? []).map(tool => tool.name).sort());
+}
+async function expectTools(...expected) {
+  const names = expected.sort().join(', ');
+  await poll(async () => (await toolNames()).join(', ') === names, `Expected page tools: ${names}`);
 }
 async function call(name, input = {}) {
   await poll(() => page.evaluate(async name => document.modelContext && (await document.modelContext.getTools()).some(tool => tool.name === name), name), 'Tool did not register: ' + name);
@@ -162,8 +165,9 @@ try {
       await response.json();
     }
   });
-  await check('Homepage globe journey and current Markdown after navigation', async () => {
-    await open('/', { reducedMotion: 'reduce', viewport: { width: 390, height: 844 } });
+  await check('WebMCP tools follow the current page', async () => {
+    await open('/');
+    await expectTools('get_page_markdown');
     const toolMetadata = await page.evaluate(async () => {
       const tool = (await document.modelContext.getTools()).find(t => t.name === 'get_page_markdown');
       return { name: tool.name, title: tool.title, sourceIsCurrentDocument: tool.source === window };
@@ -173,32 +177,24 @@ try {
     const home = await call('get_page_markdown');
     assert.equal(home.markdownUrl, origin + '/index.md');
     assert.match(home.markdown, /# Interactive Learner GIS/);
-    const globe = page.getByRole('img', { name: /Interactive globe/ });
-    const paths = globe.locator('path');
-    await paths.first().waitFor({ state: 'attached' });
-    const globeBounds = await globe.boundingBox();
-    const titleBounds = await page.locator('h1').boundingBox();
-    assert.ok(globeBounds.y + globeBounds.height <= titleBounds.y + 1, 'The globe fits above the heading on mobile');
-    const before = await paths.evaluateAll(elements => elements.map(path => path.getAttribute('d')));
-    const { visualizations } = await call('list_visualizations');
-    const homeGlobe = visualizations.find(visual => visual.id === 'homepage-globe');
-    assert.equal(homeGlobe.ready, true);
-    assert.equal(homeGlobe.state.autoRotate, false);
-    const turned = await call('update_visualization', { id: homeGlobe.id, changes: { longitude: 135 } });
-    assert.equal(turned.state.longitude, 135);
-    assert.notDeepEqual(await paths.evaluateAll(elements => elements.map(path => path.getAttribute('d'))), before);
-    await globe.press('ArrowUp');
-    assert.equal((await call('list_visualizations')).visualizations.find(visual => visual.id === homeGlobe.id).state.latitude, 45);
-    const spinning = await call('update_visualization', { id: homeGlobe.id, changes: { autoRotate: true } });
-    assert.equal(spinning.state.autoRotate, true);
-    const paused = await call('update_visualization', { id: homeGlobe.id, changes: { autoRotate: false } });
-    assert.equal(paused.state.autoRotate, false);
     await page.getByRole('link', { name: 'Get started', exact: true }).click();
     await page.locator('h1').filter({ hasText: 'Welcome' }).waitFor({ state: 'visible' });
+    await expectTools('get_page_markdown');
     const welcome = await call('get_page_markdown');
     assert.equal(welcome.markdownUrl, origin + '/welcome.md');
     assert.match(welcome.markdown, /# Welcome/);
-    assert.ok(!(await call('list_visualizations')).visualizations.some(visual => visual.id === homeGlobe.id));
+
+    await page.locator('.vp-doc').getByRole('link', { name: 'classify data', exact: true }).click();
+    await page.locator('h1').filter({ hasText: 'Classifying data' }).waitFor();
+    await expectTools('get_page_markdown', 'list_visualizations', 'read_quiz_results', 'update_visualization');
+    await page.goBack();
+    await page.locator('h1').filter({ hasText: 'Welcome' }).waitFor();
+    await expectTools('get_page_markdown');
+
+    await open('/exercises/web/publish-a-web-map');
+    await expectTools('get_page_markdown');
+    await open('/exercises/desktop/qgis-basics');
+    await expectTools('get_page_markdown', 'read_quiz_results');
   });
   await check('Classification, natural breaks, Calcite controls and quiz feedback', async () => {
     await open('/lessons/classification');

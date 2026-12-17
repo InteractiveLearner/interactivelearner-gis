@@ -20,13 +20,15 @@ HTML by default. Negotiated responses include `Vary: Accept`.
 
 ## Learn with browser tools
 
-In a browser that supports WebMCP, an assistant can use these tools:
+In a browser that supports WebMCP, an assistant can read Markdown on every page.
+Pages with teaching visualizations also offer controls for those visuals. Pages
+with quizzes offer a feedback tool for attempted answers.
 
 | Tool | Use |
 | --- | --- |
 | `get_page_markdown` | Fetch the current page as Markdown, including the homepage and lessons. |
 | `list_visualizations` | Read the available controls, current settings and loading state. |
-| `update_visualization` | Turn the homepage globe or demonstrate a different projection, map scale, classification, color scheme or other supported setting. |
+| `update_visualization` | Demonstrate a different projection, map scale, classification, color scheme or other supported setting. |
 | `read_quiz_results` | Read your attempted answers and feedback to help explain difficult concepts. |
 
 Visualization changes appear on the page, and you can continue changing the

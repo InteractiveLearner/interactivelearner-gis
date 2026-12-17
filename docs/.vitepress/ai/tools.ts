@@ -12,10 +12,10 @@ type Host = {
 };
 const emptySchema = { type: 'object', properties: {}, additionalProperties: false };
 
-export function createLearningTools(host: Host): WebMCP.ModelContextTool[] {
+export function createLearningTools(host: Host) {
   const onPage = <T extends { page: string }>(entries: Iterable<T>) => [...entries].filter(entry => entry.page === host.getPage().path);
-  return [
-    {
+  return {
+    markdown: {
       name: 'get_page_markdown', title: 'Read current page Markdown',
       description: 'Fetch the current page as Markdown, including lesson text, source links, practice questions and visualization descriptions. Works on the homepage and lessons. Quiz answer keys are omitted.',
       inputSchema: emptySchema, annotations: { readOnlyHint: true },
@@ -38,7 +38,7 @@ export function createLearningTools(host: Host): WebMCP.ModelContextTool[] {
         }
       },
     },
-    {
+    listVisualizations: {
       name: 'list_visualizations', title: 'Explore page visuals',
       description: 'Read the teaching visualizations, their readiness, current settings and allowed controls on this page. Use before demonstrating a scenario.',
       inputSchema: emptySchema, annotations: { readOnlyHint: true },
@@ -49,7 +49,7 @@ export function createLearningTools(host: Host): WebMCP.ModelContextTool[] {
         } catch (error) { return toolError(error); }
       },
     },
-    {
+    updateVisualization: {
       name: 'update_visualization', title: 'Adjust a page visual',
       description: 'Demonstrate a teaching scenario using the controls discovered on this page. Changes appear in the learner’s visualization. Cannot answer quizzes.',
       inputSchema: {
@@ -80,7 +80,7 @@ export function createLearningTools(host: Host): WebMCP.ModelContextTool[] {
         }
       },
     },
-    {
+    quizResults: {
       name: 'read_quiz_results', title: 'Review quiz feedback',
       description: 'Read attempted quiz answers and feedback on this page to guide teaching. Unanswered questions omit answer keys. Cannot submit, change or reset answers. Results live only in the current page session.',
       inputSchema: emptySchema, annotations: { readOnlyHint: true },
@@ -91,5 +91,5 @@ export function createLearningTools(host: Host): WebMCP.ModelContextTool[] {
         } catch (error) { return toolError(error); }
       },
     },
-  ];
+  } satisfies Record<string, WebMCP.ModelContextTool>;
 }

@@ -21,12 +21,12 @@ function fixture(overrides = {}) {
     fetchMarkdown: async () => new Response('# Scale', { headers: { 'Content-Type': 'text/markdown; charset=utf-8' } }),
     ...overrides,
   };
-  const tools = createLearningTools(host);
+  const tools = Object.values(createLearningTools(host));
   const call = (name, input = {}, signal = new AbortController().signal) => tools.find(t => t.name === name).execute(input, { signal });
   return { host, tools, call, scope, state, current };
 }
 
-test('browser tools expose only the four intended learning actions', () => {
+test('browser tool definitions cover the four intended learning actions', () => {
   const { tools } = fixture();
   assert.deepEqual(tools.map(t => t.name), ['get_page_markdown', 'list_visualizations', 'update_visualization', 'read_quiz_results']);
   for (const tool of tools) assert.equal(tool.annotations.readOnlyHint, tool.name !== 'update_visualization');
