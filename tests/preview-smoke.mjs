@@ -162,8 +162,8 @@ try {
       await response.json();
     }
   });
-  await check('Current Markdown tool on the homepage and after navigation', async () => {
-    await open('/');
+  await check('Homepage globe journey and current Markdown after navigation', async () => {
+    await open('/', { reducedMotion: 'reduce' });
     const toolMetadata = await page.evaluate(async () => {
       const tool = (await document.modelContext.getTools()).find(t => t.name === 'get_page_markdown');
       return { name: tool.name, title: tool.title, sourceIsCurrentDocument: tool.source === window };
@@ -173,11 +173,28 @@ try {
     const home = await call('get_page_markdown');
     assert.equal(home.markdownUrl, origin + '/index.md');
     assert.match(home.markdown, /# Interactive Learner GIS/);
+    const globe = page.getByRole('img', { name: /Interactive globe/ });
+    const paths = globe.locator('path');
+    await paths.first().waitFor({ state: 'attached' });
+    const before = await paths.evaluateAll(elements => elements.map(path => path.getAttribute('d')));
+    const { visualizations } = await call('list_visualizations');
+    const homeGlobe = visualizations.find(visual => visual.id === 'homepage-globe');
+    assert.equal(homeGlobe.ready, true);
+    assert.equal(homeGlobe.state.autoRotate, false);
+    const turned = await call('update_visualization', { id: homeGlobe.id, changes: { longitude: 135 } });
+    assert.equal(turned.state.longitude, 135);
+    assert.notDeepEqual(await paths.evaluateAll(elements => elements.map(path => path.getAttribute('d'))), before);
+    await globe.press('ArrowUp');
+    assert.equal((await call('list_visualizations')).visualizations.find(visual => visual.id === homeGlobe.id).state.latitude, 45);
+    await page.getByRole('button', { name: 'Start globe rotation' }).click();
+    await page.getByRole('button', { name: 'Pause globe rotation' }).click();
+    assert.equal((await call('list_visualizations')).visualizations.find(visual => visual.id === homeGlobe.id).state.autoRotate, false);
     await page.getByRole('link', { name: 'Get started', exact: true }).click();
     await page.locator('h1').filter({ hasText: 'Welcome' }).waitFor({ state: 'visible' });
     const welcome = await call('get_page_markdown');
     assert.equal(welcome.markdownUrl, origin + '/welcome.md');
     assert.match(welcome.markdown, /# Welcome/);
+    assert.ok(!(await call('list_visualizations')).visualizations.some(visual => visual.id === homeGlobe.id));
   });
   await check('Classification, natural breaks, Calcite controls and quiz feedback', async () => {
     await open('/lessons/classification');

@@ -17,7 +17,8 @@ export function useWebMCP() {
 
   const tools = createLearningTools({
     getPage: () => ({ path: route.path, url: location.href, markdownUrl: new URL('/' + page.value.relativePath, location.origin).href }),
-    executionSignal: signal => AbortSignal.any([signal, lifetime.signal, navigation.signal]),
+    // Some browser bridges call handlers without execution options.
+    executionSignal: signal => AbortSignal.any([lifetime.signal, navigation.signal, ...(signal ? [signal] : [])]),
     visualizations, quizzes, afterUpdate: nextTick,
   });
 

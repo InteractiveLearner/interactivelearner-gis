@@ -4,7 +4,7 @@ import { validateInput, validateChanges, toolError, type Visualization } from '.
 type Page = { path: string; url: string; markdownUrl: string };
 type Host = {
   getPage: () => Page;
-  executionSignal: (signal: AbortSignal) => AbortSignal;
+  executionSignal: (signal?: AbortSignal) => AbortSignal;
   visualizations: Map<string, Visualization & { page: string }>;
   quizzes: Map<string, { page: string; read: () => unknown }>;
   afterUpdate: () => Promise<unknown>;
@@ -20,7 +20,7 @@ export function createLearningTools(host: Host): WebMCP.ModelContextTool[] {
       description: 'Fetch the current page as Markdown, including lesson text, source links, practice questions and visualization descriptions. Works on the homepage and lessons. Quiz answer keys are omitted.',
       inputSchema: emptySchema, annotations: { readOnlyHint: true },
       async execute(input, options) {
-        const signal = host.executionSignal(options.signal);
+        const signal = host.executionSignal(options?.signal);
         try {
           validateInput(input, []);
           signal.throwIfAborted();
@@ -39,7 +39,7 @@ export function createLearningTools(host: Host): WebMCP.ModelContextTool[] {
       },
     },
     {
-      name: 'list_visualizations', title: 'Explore lesson visuals',
+      name: 'list_visualizations', title: 'Explore page visuals',
       description: 'Read the teaching visualizations, their readiness, current settings and allowed controls on this page. Use before demonstrating a scenario.',
       inputSchema: emptySchema, annotations: { readOnlyHint: true },
       execute(input) {
@@ -50,7 +50,7 @@ export function createLearningTools(host: Host): WebMCP.ModelContextTool[] {
       },
     },
     {
-      name: 'update_visualization', title: 'Adjust a lesson visual',
+      name: 'update_visualization', title: 'Adjust a page visual',
       description: 'Demonstrate a teaching scenario using the controls discovered on this page. Changes appear in the learner’s visualization. Cannot answer quizzes.',
       inputSchema: {
         type: 'object', properties: {
@@ -60,7 +60,7 @@ export function createLearningTools(host: Host): WebMCP.ModelContextTool[] {
       },
       annotations: { readOnlyHint: false, consequentialHint: false },
       async execute(input, options) {
-        const signal = host.executionSignal(options.signal);
+        const signal = host.executionSignal(options?.signal);
         try {
           signal.throwIfAborted();
           validateInput(input, ['id', 'changes'], ['id', 'changes']);
