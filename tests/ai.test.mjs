@@ -47,6 +47,7 @@ test('production handler serves negotiated and explicit Markdown and keeps HTML 
   const html = await worker.fetch(new Request('https://example.test/lessons/projections'), env);
   assert.equal(html.headers.get('X-Asset'), 'preserved');
   assert.match(html.headers.get('Link'), /rel="api-catalog"/);
+  assert.ok(html.headers.get('Link').includes('</.well-known/ard.json>; rel="ard"; type="application/ard+json"'));
   assert.equal(html.headers.get('Vary'), 'Accept');
   assert.match(await html.text(), /<!DOCTYPE html>/);
   const head = await worker.fetch(new Request('https://example.test/index.md', { method: 'HEAD' }), env);
@@ -77,9 +78,15 @@ test('discovery hashes exact skill bytes and advertises only configured services
   const skill = assets['/.well-known/agent-skills/gis-tutor/SKILL.md'].body;
   assert.equal(index.skills[0].digest, 'sha256:' + createHash('sha256').update(skill).digest('hex'));
   assert.equal(assets['/.well-known/api-catalog'].type, 'application/linkset+json');
-  assert.equal(JSON.parse(assets['/.well-known/ai-catalog.json'].body).entries.length, 1);
+  const ard = assets['/.well-known/ard.json'];
+  const catalog = assets['/.well-known/ai-catalog.json'];
+  assert.equal(ard.type, 'application/ard+json');
+  assert.equal(catalog.type, 'application/ai-catalog+json');
+  assert.equal(ard.body, catalog.body);
+  assert.equal(JSON.parse(ard.body).entries.length, 1);
   const configured = discoveryAssets('https://gis-mcp.example.com/mcp');
-  const entries = JSON.parse(configured['/.well-known/ai-catalog.json'].body).entries;
+  assert.equal(configured['/.well-known/ard.json'].body, configured['/.well-known/ai-catalog.json'].body);
+  const entries = JSON.parse(configured['/.well-known/ard.json'].body).entries;
   assert.equal(entries[1].url, 'https://gis-mcp.example.com/mcp/server-card');
   assert.throws(() => discoveryAssets('https://user:secret@example.com/mcp'));
   assert.equal(serverCard('https://example.com').remotes[0].url, 'https://example.com/mcp');

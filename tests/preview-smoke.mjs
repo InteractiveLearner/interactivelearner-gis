@@ -157,7 +157,7 @@ try {
     assert.match(markdown.headers.get('content-type'), /text\/markdown/);
     assert.match(markdown.headers.get('vary'), /Accept/);
     assert.match(await markdown.text(), /# Projections/);
-    for (const [route, type] of [['/.well-known/api-catalog', 'application/linkset+json'], ['/.well-known/ai-catalog.json', 'application/json'], ['/.well-known/agent-skills/index.json', 'application/json'], ['/openapi.json', 'application/json']]) {
+    for (const [route, type] of [['/.well-known/api-catalog', 'application/linkset+json'], ['/.well-known/ard.json', 'application/ard+json'], ['/.well-known/ai-catalog.json', 'application/ai-catalog+json'], ['/.well-known/agent-skills/index.json', 'application/json'], ['/openapi.json', 'application/json']]) {
       const response = await fetch(origin + route);
       assert.equal(response.status, 200, route);
       assert.ok(response.headers.get('content-type').startsWith(type), route);
