@@ -54,15 +54,16 @@ visualizations.
 The server exposes `/mcp`, `/mcp/server-card` and `/health` on its own host.
 When the site's build is configured with its public URL, the
 <a href="/.well-known/api-catalog" target="_blank" rel="noopener">API catalog</a> and
-[AI catalog](/.well-known/ai-catalog.json) advertise that service.
+[ARD manifest](/.well-known/ard.json) advertise that service.
 
 ## Discovery
 
 - <a href="/.well-known/api-catalog" target="_blank" rel="noopener">API catalog</a>
 - [OpenAPI description of Markdown endpoints](/openapi.json)
-- [AI catalog](/.well-known/ai-catalog.json)
+- [Agent Resource Discovery manifest](/.well-known/ard.json)
+- [AI Catalog](/.well-known/ai-catalog.json) with the same resource entries
 - [GIS tutoring skill index](/.well-known/agent-skills/index.json)
 
-The AI catalog, skill discovery format and WebMCP are evolving community
+ARD, AI Catalog, the skill discovery format, and WebMCP are evolving
 specifications. This site does not provide an OAuth authorization service or an
 A2A agent. DNS discovery records are managed separately by the domain operator.

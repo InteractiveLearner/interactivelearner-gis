@@ -1,5 +1,15 @@
 // Shared by the production Pages Worker and the Vite development server.
-export const discoveryLink = '</.well-known/api-catalog>; rel="api-catalog", </ai>; rel="service-doc", </llms.txt>; rel="describedby"; type="text/plain"';
+export const resourceCatalogs = [
+  { path: '/.well-known/ard.json', rel: 'ard', type: 'application/ard+json' },
+  { path: '/.well-known/ai-catalog.json', rel: 'ai-catalog', type: 'application/ai-catalog+json' },
+];
+
+export const discoveryLink = [
+  '</.well-known/api-catalog>; rel="api-catalog"',
+  ...resourceCatalogs.map(({ path, rel, type }) => `<${path}>; rel="${rel}"; type="${type}"`),
+  '</ai>; rel="service-doc"',
+  '</llms.txt>; rel="describedby"; type="text/plain"',
+].join(', ');
 
 export function wantsMarkdown(accept = '') {
   const types = accept.toLowerCase().split(',').map(part => {

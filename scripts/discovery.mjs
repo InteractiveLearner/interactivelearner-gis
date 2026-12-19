@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { collectDocs, origin } from './ai-content.mjs';
+import { resourceCatalogs } from './ai-http.mjs';
 
 export function discoveryAssets(mcpEndpoint = process.env.MCP_SERVER_URL) {
   const docs = collectDocs();
@@ -28,7 +29,12 @@ export function discoveryAssets(mcpEndpoint = process.env.MCP_SERVER_URL) {
     entries.push({ identifier: 'urn:air:interactivelearner-gis.com:mcp:docs', displayName: 'GIS documentation MCP', type: 'application/mcp-server-card+json', url: cardUrl, representativeQueries: ['Find lessons about data classification', 'Read the QGIS vector exercise'] });
   }
   assets['/.well-known/api-catalog'] = json({ linkset }, 'application/linkset+json');
-  assets['/.well-known/ai-catalog.json'] = json({ specVersion: '1.0', host: { name: 'Interactive Learner GIS', url: origin }, entries });
+  const catalog = {
+    specVersion: '0.9',
+    host: { displayName: 'Interactive Learner GIS', identifier: new URL(origin).hostname, documentationUrl: origin + '/ai' },
+    entries,
+  };
+  for (const { path, type } of resourceCatalogs) assets[path] = json(catalog, type);
   assets['/llms.txt'] = { body: `# Interactive Learner GIS\n\n> Public GIS lessons and exercises. No authentication required.\n\n[Agent documentation](${origin}/ai)\n\n## Pages\n\n${docs.map(d => `- [${d.title}](${origin}${d.markdownPath}): ${d.description}`).join('\n')}\n`, type: 'text/plain; charset=utf-8' };
   return assets;
 }
